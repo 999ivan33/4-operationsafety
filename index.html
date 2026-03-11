@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>Кибер-квест: Операция Безопасность</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        body {
+            background-color: #0B0F1C;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        /* Основное окно приложения */
+        .app {
+            width: 100%;
+            max-width: 1400px;
+            background-color: #1A1F2F;
+            border-radius: 32px;
+            box-shadow: 0 0 30px rgba(0, 255, 157, 0.3);
+            overflow: hidden;
+            position: relative;
+            border: 1px solid #2A7FFF;
+        }
+
+        /* Экраны */
+        .screen {
+            display: none;
+            padding: 24px;
+            min-height: 600px;
+            transition: opacity 0.3s;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Приветственный экран */
+        .welcome {
+            background: #0B0F1C url('data:image/svg+xml;utf8,<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M10 10 L 90 10 L 90 90 L 10 90 Z" stroke="%232A7FFF" stroke-width="0.5" fill="none" stroke-dasharray="5 5"/><circle cx="50" cy="50" r="5" fill="%2300FF9D" filter="blur(2px)"/></svg>');
+            background-size: 50px 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .welcome h1 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 3rem;
+            color: #00FF9D;
+            text-shadow: 0 0 20px #00FF9D;
+            margin-bottom: 24px;
+        }
+
+        .welcome p {
+            font-size: 1.5rem;
+            color: #E0E0E0;
+            max-width: 700px;
+            margin-bottom: 48px;
+            background: rgba(26, 31, 47, 0.8);
+            padding: 20px;
+            border-radius: 20px;
+            border-left: 6px solid #FFD166;
+        }
+
+        .btn {
+            background: transparent;
+            border: 2px solid #2A7FFF;
+            color: #2A7FFF;
+            font-size: 2rem;
+            font-weight: bold;
+            padding: 20px 60px;
+            border-radius: 60px;
+            cursor: pointer;
+            box-shadow: 0 0 20px #2A7FFF;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+        }
+
+        .btn:hover {
+            background: #2A7FFF;
+            color: #0B0F1C;
+            box-shadow: 0 0 40px #2A7FFF;
+        }
+
+        /* Игровой экран */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .timer {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 4rem;
+            color: #FF3B3B;
+            text-shadow: 0 0 15px #FF3B3B;
+            background: #0B0F1C;
+            padding: 10px 30px;
+            border-radius: 60px;
+            border: 2px solid #FF3B3B;
+        }
+
+        .finish-btn {
+            background: #2A7FFF;
+            border: none;
+            color: #0B0F1C;
+            font-size: 1.8rem;
+            font-weight: bold;
+            padding: 15px 40px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 20px #2A7FFF;
+            transition: 0.2s;
+        }
+
+        .finish-btn:active {
+            transform: scale(0.95);
+        }
+
+        .missions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .mission-card {
+            background: #1A1F2F;
+            border: 1px solid #2A7FFF;
+            border-radius: 32px;
+            padding: 24px;
+            box-shadow: inset 0 0 20px rgba(42, 127, 255, 0.2), 0 0 30px rgba(0,255,157,0.2);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .mission-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.8rem;
+            color: #00FF9D;
+            border-bottom: 2px solid #FFD166;
+            padding-bottom: 8px;
+        }
+
+        .mission-desc {
+            color: #E0E0E0;
+            font-size: 1.2rem;
+        }
+
+        /* Пароль */
+        .password-input {
+            background: #0B0F1C;
+            border: 2px solid #2A7FFF;
+            border-radius: 40px;
+            padding: 15px 20px;
+            font-size: 1.4rem;
+            color: #E0E0E0;
+            width: 100%;
+            outline: none;
+        }
+
+        .strength-meter {
+            height: 20px;
+            background: #333;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .strength-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s, background 0.3s;
+        }
+
+        .strength-text {
+            color: #E0E0E0;
+            font-size: 1rem;
+        }
+
+        /* Фишинг письма */
+        .email-card {
+            background: #0B0F1C;
+            border: 2px solid #444;
+            border-radius: 24px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #E0E0E0;
+        }
+
+        .email-card.selected {
+            border-color: #00FF9D;
+            box-shadow: 0 0 30px #00FF9D;
+        }
+
+        .email-card.wrong {
+            border-color: #FF3B3B;
+        }
+
+        /* Приватность */
+        .privacy-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #E0E0E0;
+            font-size: 1.2rem;
+            margin-bottom: 16px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 80px;
+            height: 40px;
+            background: #FF3B3B;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 2px solid #2A7FFF;
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 34px;
+            height: 34px;
+            background: #E0E0E0;
+            border-radius: 50%;
+            top: 1px;
+            left: 2px;
+            transition: 0.2s;
+        }
+
+        .toggle-switch.active {
+            background: #00FF9D;
+        }
+
+        .toggle-switch.active::after {
+            left: 42px;
+        }
+
+        .checkmark {
+            font-size: 2rem;
+            color: #00FF9D;
+            text-align: right;
+        }
+
+        /* Экран результатов */
+        .result-card {
+            background: #0B0F1C;
+            border-radius: 60px;
+            padding: 48px;
+            text-align: center;
+            border: 2px solid #FFD166;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .score {
+            font-size: 5rem;
+            color: #00FF9D;
+            text-shadow: 0 0 30px #00FF9D;
+        }
+
+        .title-award {
+            font-size: 3rem;
+            color: #FFD166;
+            margin: 20px 0;
+        }
+
+        .award-desc {
+            font-size: 2rem;
+            color: #E0E0E0;
+            margin: 30px 0;
+        }
+
+        .email-form {
+            margin: 30px 0;
+        }
+
+        .email-input {
+            background: #1A1F2F;
+            border: 2px solid #2A7FFF;
+            border-radius: 40px;
+            padding: 15px 20px;
+            font-size: 1.4rem;
+            color: #E0E0E0;
+            width: 70%;
+        }
+
+        .next-btn {
+            background: #2A7FFF;
+            border: none;
+            color: #0B0F1C;
+            font-size: 2rem;
+            padding: 20px 50px;
+            border-radius: 60px;
+            cursor: pointer;
+            margin-top: 30px;
+        }
+
+        /* Рефлексия */
+        .reflection-zones {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 40px 0;
+        }
+
+        .zone {
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 0 30px currentColor;
+            font-size: 1.8rem;
+            font-weight: bold;
+            border: 4px solid;
+        }
+
+        .zone.green {
+            background: #00FF9D;
+            color: #0B0F1C;
+            border-color: #00FF9D;
+        }
+
+        .zone.red {
+            background: #FF3B3B;
+            color: #0B0F1C;
+            border-color: #FF3B3B;
+        }
+
+        .zone.yellow {
+            background: #FFD166;
+            color: #0B0F1C;
+            border-color: #FFD166;
+        }
+
+        .zone span {
+            font-size: 4rem;
+        }
+
+        .reflection-log {
+            background: #0B0F1C;
+            border-radius: 40px;
+            padding: 30px;
+            margin-top: 30px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .log-item {
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 30px;
+            font-size: 1.3rem;
+            color: #0B0F1C;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .log-green {
+            background: #00FF9D;
+        }
+        .log-red {
+            background: #FF3B3B;
+        }
+        .log-yellow {
+            background: #FFD166;
+        }
+
+        .home-link {
+            color: #2A7FFF;
+            font-size: 2rem;
+            text-align: center;
+            margin-top: 30px;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        /* Адаптация */
+        @media (max-width: 900px) {
+            .missions {
+                grid-template-columns: 1fr;
+            }
+            .zone {
+                width: 180px;
+                height: 180px;
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <!-- Экран приветствия -->
+    <div class="screen welcome active" id="welcomeScreen">
+        <h1>КИБЕР-КВЕСТ<br>ОПЕРАЦИЯ "БЕЗОПАСНОСТЬ"</h1>
+        <p>Ваш профиль "Ворон" под угрозой!<br>Выполните три миссии за 5 минут, чтобы защитить данные.</p>
+        <button class="btn" id="startBtn">НАЧАТЬ</button>
+    </div>
+
+    <!-- Игровой экран -->
+    <div class="screen game" id="gameScreen">
+        <div class="game-header">
+            <div class="timer" id="timer">05:00</div>
+            <button class="finish-btn" id="finishMissionBtn">Завершить миссию</button>
+        </div>
+        <div class="missions">
+            <!-- Миссия 1: Пароль -->
+            <div class="mission-card">
+                <div class="mission-title">🔐 Крепость</div>
+                <div class="mission-desc">Создайте надёжный пароль для агента "Ворон"</div>
+                <input type="text" class="password-input" id="password" placeholder="Ваш пароль">
+                <div class="strength-meter">
+                    <div class="strength-fill" id="strengthFill" style="width:0%; background:#FF3B3B;"></div>
+                </div>
+                <div class="strength-text" id="strengthText">Слабый</div>
+                <div class="hint" style="color:#FFD166; font-size:1rem;">Пример: ЛюблюПиццуВ23:00!</div>
+                <div id="passwordCheck" class="checkmark"></div>
+            </div>
+            <!-- Миссия 2: Фишинг -->
+            <div class="mission-card">
+                <div class="mission-title">📧 Ложный след</div>
+                <div class="mission-desc">Выберите безопасное письмо</div>
+                <div class="email-card" data-email="1">Служба безопасности. Ваш пароль устарел. Перейдите по ссылке и введите старый пароль: vk.ru-redirect.com</div>
+                <div class="email-card" data-email="2">Учитель информатики: Напоминаю, что на следующей неделе контрольная. Список тем во вложении (.docx)</div>
+                <div class="email-card" data-email="3">Вы выиграли IPhone! Для получения введите данные карты для оплаты доставки (всего 1 рубль)</div>
+                <div id="phishingCheck" class="checkmark"></div>
+            </div>
+            <!-- Миссия 3: Приватность -->
+            <div class="mission-card">
+                <div class="mission-title">⚙️ Маскировка</div>
+                <div class="mission-desc">Настройте приватность профиля</div>
+                <div class="privacy-item">
+                    <span>Кто видит список друзей?</span>
+                    <div class="toggle-switch active" data-privacy="friends" id="privacy1"></div>
+                </div>
+                <div class="privacy-item">
+                    <span>Кто пишет сообщения?</span>
+                    <div class="toggle-switch" data-privacy="messages" id="privacy2"></div>
+                </div>
+                <div class="privacy-item">
+                    <span>Виден ли номер телефона?</span>
+                    <div class="toggle-switch" data-privacy="phone" id="privacy3"></div>
+                </div>
+                <div class="privacy-item">
+                    <span>Геолокация на фото?</span>
+                    <div class="toggle-switch" data-privacy="geo" id="privacy4"></div>
+                </div>
+                <div id="privacyCheck" class="checkmark"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Экран результатов -->
+    <div class="screen result" id="resultScreen">
+        <div class="result-card">
+            <div class="score" id="scoreDisplay">0/15</div>
+            <div class="title-award" id="awardTitle"></div>
+            <div class="award-desc" id="awardDesc"></div>
+            <div id="emailSection" style="display:none;">
+                <input type="email" class="email-input" id="emailInput" placeholder="Ваш email">
+                <button class="finish-btn" id="sendBadgeBtn" style="margin-top:20px;">Получить бейдж</button>
+            </div>
+            <button class="next-btn" id="toReflectionBtn">Далее →</button>
+        </div>
+    </div>
+
+    <!-- Экран рефлексии -->
+    <div class="screen reflection" id="reflectionScreen">
+        <h2 style="color:#00FF9D; text-align:center; font-size:3rem;">Цифровой отпечаток</h2>
+        <div class="reflection-zones">
+            <div class="zone green" id="zoneGreen"><span>🟢</span> Что возьму с собой</div>
+            <div class="zone red" id="zoneRed"><span>🔴</span> От чего откажусь</div>
+            <div class="zone yellow" id="zoneYellow"><span>💡</span> Вопрос для изучения</div>
+        </div>
+        <div class="reflection-log" id="reflectionLog">
+            <!-- Сюда будут добавляться ответы -->
+        </div>
+        <div class="home-link" id="homeLink">⟲ Завершить и вернуться в штаб</div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // Элементы экранов
+        const welcomeScreen = document.getElementById('welcomeScreen');
+        const gameScreen = document.getElementById('gameScreen');
+        const resultScreen = document.getElementById('resultScreen');
+        const reflectionScreen = document.getElementById('reflectionScreen');
+        const startBtn = document.getElementById('startBtn');
+        const finishBtn = document.getElementById('finishMissionBtn');
+        const toReflectionBtn = document.getElementById('toReflectionBtn');
+        const homeLink = document.getElementById('homeLink');
+
+        // Таймер
+        const timerEl = document.getElementById('timer');
+        let timeLeft = 300; // 5 минут в секундах
+        let timerInterval = null;
+        let gameActive = false;
+
+        // Миссии
+        const passwordInput = document.getElementById('password');
+        const strengthFill = document.getElementById('strengthFill');
+        const strengthText = document.getElementById('strengthText');
+        const passwordCheck = document.getElementById('passwordCheck');
+
+        const emailCards = document.querySelectorAll('.email-card');
+        const phishingCheck = document.getElementById('phishingCheck');
+
+        const toggles = document.querySelectorAll('.toggle-switch');
+        const privacyCheck = document.getElementById('privacyCheck');
+
+        let selectedEmail = null; // храним выбранное письмо
+
+        // Баллы
+        let score = 0;
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const awardTitle = document.getElementById('awardTitle');
+        const awardDesc = document.getElementById('awardDesc');
+        const emailSection = document.getElementById('emailSection');
+        const emailInput = document.getElementById('emailInput');
+        const sendBadgeBtn = document.getElementById('sendBadgeBtn');
+
+        // Рефлексия
+        const reflectionLog = document.getElementById('reflectionLog');
+
+        // ---- Функции переключения экранов ----
+        function showScreen(screen) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            screen.classList.add('active');
+        }
+
+        // ---- Таймер ----
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            timeLeft = 300;
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                if (!gameActive) return;
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    finishMission();
+                }
+                if (timeLeft < 60) {
+                    timerEl.style.color = '#FF3B3B';
+                    timerEl.style.textShadow = '0 0 30px #FF3B3B';
+                } else {
+                    timerEl.style.color = '#FF3B3B'; // оставляем красный по умолчанию
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(timeLeft / 60);
+            const secs = timeLeft % 60;
+            timerEl.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        // ---- Проверка пароля ----
+        function checkPasswordStrength(pwd) {
+            if (!pwd) return { strength: 0, text: 'Слабый', color: '#FF3B3B' };
+            let score = 0;
+            if (pwd.length >= 12) score++;
+            if (/[A-Z]/.test(pwd)) score++;
+            if (/[a-z]/.test(pwd)) score++;
+            if (/[0-9]/.test(pwd)) score++;
+            if (/[^A-Za-z0-9]/.test(pwd)) score++;
+
+            if (score <= 2) return { strength: 20, text: 'Слабый', color: '#FF3B3B' };
+            if (score <= 4) return { strength: 60, text: 'Средний', color: '#FFD166' };
+            return { strength: 100, text: 'Крепкий', color: '#00FF9D' };
+        }
+
+        passwordInput.addEventListener('input', function() {
+            const pwd = this.value;
+            const res = checkPasswordStrength(pwd);
+            strengthFill.style.width = res.strength + '%';
+            strengthFill.style.background = res.color;
+            strengthText.textContent = res.text;
+            if (res.text === 'Крепкий') {
+                passwordCheck.textContent = '✅';
+            } else {
+                passwordCheck.textContent = '';
+            }
+        });
+
+        // ---- Выбор письма (фишинг) ----
+        emailCards.forEach(card => {
+            card.addEventListener('click', function() {
+                emailCards.forEach(c => c.classList.remove('selected', 'wrong'));
+                this.classList.add('selected');
+                selectedEmail = this.dataset.email;
+                if (selectedEmail === '2') {
+                    phishingCheck.textContent = '✅';
+                } else {
+                    phishingCheck.textContent = '❌';
+                }
+            });
+        });
+
+        // ---- Переключатели приватности (тумблеры) ----
+        toggles.forEach(t => {
+            t.addEventListener('click', function() {
+                this.classList.toggle('active');
+                checkPrivacyCompletion();
+            });
+        });
+
+        function checkPrivacyCompletion() {
+            // Условие: все тумблеры должны быть НЕ активны (положение Off)
+            let allOff = true;
+            toggles.forEach(t => {
+                if (t.classList.contains('active')) allOff = false;
+            });
+            if (allOff) {
+                privacyCheck.textContent = '✅';
+            } else {
+                privacyCheck.textContent = '';
+            }
+        }
+
+        // Изначально один тумблер активен (для интереса)
+        // Уже установлен active на первом в HTML
+
+        // ---- Завершение миссии ----
+        function finishMission() {
+            if (timerInterval) clearInterval(timerInterval);
+            gameActive = false;
+
+            // Подсчёт баллов
+            let totalScore = 0;
+
+            // Пароль (крепкий = 5 баллов)
+            const pwd = passwordInput.value;
+            if (checkPasswordStrength(pwd).text === 'Крепкий') totalScore += 5;
+
+            // Фишинг (письмо 2)
+            if (selectedEmail === '2') totalScore += 5;
+
+            // Приватность (все выключены)
+            let privacyDone = true;
+            toggles.forEach(t => { if (t.classList.contains('active')) privacyDone = false; });
+            if (privacyDone) totalScore += 5;
+
+            score = totalScore;
+            scoreDisplay.textContent = `${score}/15`;
+
+            // Определение награды
+            if (score >= 12) {
+                awardTitle.textContent = '🥇 Кибер-герой';
+                awardDesc.textContent = 'Вы непобедимы! Введите email для получения цифрового бейджа.';
+                emailSection.style.display = 'block';
+            } else if (score >= 8) {
+                awardTitle.textContent = '🥈 Защитник данных';
+                awardDesc.textContent = 'Бонус +5 опыта к следующему уроку!';
+                emailSection.style.display = 'none';
+            } else {
+                awardTitle.textContent = '🥉 Цифровой гражданин';
+                awardDesc.textContent = 'Сертификат участия зачислен в личное дело.';
+                emailSection.style.display = 'none';
+            }
+
+            showScreen(resultScreen);
+        }
+
+        finishBtn.addEventListener('click', finishMission);
+
+        // ---- Отправка бейджа (эмуляция) ----
+        sendBadgeBtn.addEventListener('click', function() {
+            const email = emailInput.value;
+            if (email.includes('@')) {
+                alert(`Бейдж "Кибер-герой" отправлен на ${email}`);
+            } else {
+                alert('Введите корректный email');
+            }
+        });
+
+        // ---- Рефлексия ----
+        function addReflectionLog(type, text) {
+            const item = document.createElement('div');
+            item.className = 'log-item';
+            if (type === 'green') item.classList.add('log-green');
+            else if (type === 'red') item.classList.add('log-red');
+            else if (type === 'yellow') item.classList.add('log-yellow');
+
+            let icon = '';
+            if (type === 'green') icon = '🟢';
+            else if (type === 'red') icon = '🔴';
+            else if (type === 'yellow') icon = '💡';
+
+            item.innerHTML = `<span style="font-size:2rem;">${icon}</span> ${text}`;
+            reflectionLog.appendChild(item);
+        }
+
+        document.getElementById('zoneGreen').addEventListener('click', () => {
+            const answer = prompt('Что возьмёте с собой? (правило безопасности)');
+            if (answer) addReflectionLog('green', answer);
+        });
+        document.getElementById('zoneRed').addEventListener('click', () => {
+            const answer = prompt('От какой вредной привычки откажетесь?');
+            if (answer) addReflectionLog('red', answer);
+        });
+        document.getElementById('zoneYellow').addEventListener('click', () => {
+            const answer = prompt('Какой вопрос хотите изучить?');
+            if (answer) addReflectionLog('yellow', answer);
+        });
+
+        // ---- Навигация ----
+        startBtn.addEventListener('click', function() {
+            // Сброс игры
+            passwordInput.value = '';
+            strengthFill.style.width = '0%';
+            strengthFill.style.background = '#FF3B3B';
+            strengthText.textContent = 'Слабый';
+            passwordCheck.textContent = '';
+            emailCards.forEach(c => c.classList.remove('selected', 'wrong'));
+            selectedEmail = null;
+            phishingCheck.textContent = '';
+            // Сброс тумблеров: только первый активен
+            toggles.forEach((t, idx) => {
+                if (idx === 0) t.classList.add('active');
+                else t.classList.remove('active');
+            });
+            privacyCheck.textContent = '';
+            gameActive = true;
+            startTimer();
+            showScreen(gameScreen);
+        });
+
+        toReflectionBtn.addEventListener('click', function() {
+            showScreen(reflectionScreen);
+        });
+
+        homeLink.addEventListener('click', function() {
+            // Очистить лог рефлексии при возврате, или можно сохранять
+            reflectionLog.innerHTML = '';
+            showScreen(welcomeScreen);
+        });
+
+        // При переходе на рефлексию, возможно, очистим лишнее? Не очищаем лог, чтобы накопить.
+        // Но при старте новой игры сбрасываем лог? Добавим сброс при старте
+        startBtn.addEventListener('click', function() {
+            reflectionLog.innerHTML = ''; // новый заход — чистый лист
+        });
+
+        // Если таймер истекает, finishMission уже вызывает переход
+    })();
+</script>
+</body>
+</html>
